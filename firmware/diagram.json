@@ -1,0 +1,19 @@
+  {
+  "version": 1,
+  "author": "Nahidul Islam",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s3-devkitc-1", "id": "esp", "top": -0.18, "left": 4.57, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd1", "top": 153.6, "left": 210.6, "attrs": {} },
+    { "type": "wokwi-vcc", "id": "vcc1", "top": -18.44, "left": 124.8, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": 0.3, "left": 177, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "vcc1:VCC", "dht1:VCC", "red", [ "v0" ] ],
+    [ "dht1:SDA", "esp:21", "green", [ "v76.8", "h0.1" ] ],
+    [ "gnd1:GND", "dht1:GND", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}
