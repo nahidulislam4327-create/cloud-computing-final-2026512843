@@ -1,0 +1,27 @@
+
+{
+  "bindings": [
+    {
+      "type": "httpTrigger",
+      "direction": "in",
+      "name": "req",
+      "authLevel": "anonymous",
+      "methods": [
+        "post"
+      ],
+      "route": "negotiate"
+    },
+    {
+      "type": "http",
+      "direction": "out",
+      "name": "res"
+    },
+    {
+      "type": "signalRConnectionInfo",
+      "name": "connectionInfo",
+      "direction": "in",
+      "hubName": "sensors",
+      "connectionStringSetting": "AzureSignalRConnectionString"
+    }
+  ]
+}
