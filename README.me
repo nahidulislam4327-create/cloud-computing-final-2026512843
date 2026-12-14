@@ -1,0 +1,192 @@
+# 3D-Printer Filament Dry Box IoT Monitoring
+
+## 1. Project Information
+
+- **Project Name:** 3D-Printer Filament Dry Box IoT Monitoring
+- **Student Name:** [Your Name]
+- **Student ID:** 2026512843
+- **Scenario:** S22
+- **Device ID:** s22-2026512843
+- **Customer:** [Customer name from S22 scenario card]
+- **Hardware:** ESP32-S3 and DHT22
+- **Cloud Platform:** Microsoft Azure
+
+## 2. Project Overview
+
+This project monitors temperature and humidity inside a 3D-printer filament dry box. The ESP32-S3 with a DHT22 sensor collects environmental readings and sends telemetry to Azure IoT Hub using MQTT over TLS.
+
+Azure Functions process the incoming data, calculate absolute humidity, determine filament status, and store the results in Azure Cosmos DB. A live dashboard displays sensor readings and status information. Azure Logic Apps and Azure Monitor support alert notifications.
+
+## 3. System Architecture
+
+```mermaid
+flowchart TD
+    A["ESP32-S3 + DHT22 (Wokwi)"]
+    B["Azure IoT Hub"]
+    C["Azure Blob Storage"]
+    D["Azure Function: processTelemetry"]
+    E["Azure Cosmos DB"]
+    F["HTTP Function: getReadings"]
+    G["Azure SignalR"]
+    H["SenseCloud Live Dashboard"]
+    I["Event Grid"]
+    J["Logic App: Email Alert"]
+    K["Azure Monitor"]
+    L["Log Analytics Workspace"]
+
+    A -->|"MQTT / TLS"| B
+    B -->|"Raw telemetry route"| C
+    B --> D
+    D --> E
+    E --> F
+    F --> H
+    D --> G
+    G --> H
+    B --> I
+    I --> J
+    B --> K
+    K --> L
+```
+
+## 4. Azure Resource Inventory
+
+| Resource | Type | Tier / Plan | Region |
+|---|---|---|---|
+| Nahidul-iot-hub | Azure IoT Hub | F1 (verify) | Japan East |
+| nahiduliothubacc7 | Storage Account | Verify in Azure | Japan East |
+| nahiduliot9f6d | Cosmos DB Account | Free Tier (verify) | Verify |
+| 3d-printer-filament-dry-box-iot-monitoring | Azure Function App | Verify | Verify |
+| Azure SignalR | SignalR Service | Verify | Verify |
+| Logic App | Logic App | Verify | Verify |
+| DefaultWorkspace-da8edff9-f696-436e-bf05-cd37fbb50a1d-EJP | Log Analytics Workspace | Workspace | Japan East |
+
+**Required resource tags:**
+
+- `course = cloud-final`
+- `scenario = S22`
+
+## 5. Derived Metric and Filament Status
+
+The system calculates absolute humidity using temperature and relative humidity.
+
+The formula is:
+
+```text
+SVP = 6.112 × exp((17.67 × T) / (T + 243.5))
+
+Absolute Humidity =
+(6.112 × exp((17.67 × T) / (T + 243.5))
+ × RH × 2.1674) / (273.15 + T)
+```
+
+Where:
+- T = Temperature in °C
+- RH = Relative Humidity in %
+- Absolute Humidity = g/m³
+
+The calculated value is rounded to two decimal places and stored in Cosmos DB as `absHumidity`.
+
+The system uses the scenario's status bands to determine the filament condition.
+
+**Observed test reading:**
+
+| Temperature | Humidity | Absolute Humidity | Status |
+|---:|---:|---:|---|
+| 24°C | 40% | 8.70 g/m³ | WET FILAMENT |
+
+**Scenario test vectors:**
+
+| Test | Temperature | Humidity | Expected Result |
+|---|---|---|---|
+| Test Vector 1 | [From S22 card] | [From S22 card] | [Calculate] |
+| Test Vector 2 | [From S22 card] | [From S22 card] | [Calculate] |
+
+## 6. Data Processing and Dashboard
+
+The `processTelemetry` Azure Function receives telemetry and processes the sensor readings.
+
+Processed data is stored in Cosmos DB, including:
+
+- Device ID
+- Temperature
+- Humidity
+- Absolute humidity
+- Filament status
+- Received timestamp
+
+The HTTP API provides recent readings to the SenseCloud Live Dashboard. Azure SignalR supports live updates.
+
+The dashboard displays temperature, humidity, absolute humidity, and filament status.
+
+## 7. Alert System
+
+### Logic App Email Alert
+
+Azure Event Grid triggers the Logic App workflow. The workflow evaluates incoming telemetry and sends an email notification when the configured alert condition is met.
+
+### Silent Device Alert
+
+Azure Monitor and Log Analytics are used to monitor device connection activity and support silent-device alerting.
+
+## 8. Project Extension
+
+**Selected Extension:** [Write the exact extension option: C1, C2, C3, C4, or C5]
+
+**Description:** [Explain what the extension does.]
+
+**Implementation:** [Explain how it works and which Azure resources or dashboard features are involved.]
+
+**Reason for selection:** [Explain why this extension was selected.]
+
+## 9. Problems Encountered and Solutions
+
+### Problem 1: Azure IoT Hub Connection Failure
+The device experienced MQTT connection and authentication issues.
+
+**Solution:** Checked the device credentials, SAS token generation, MQTT configuration, and connection settings.
+
+### Problem 2: Azure Function API Errors
+The dashboard experienced HTTP errors while accessing the Function API.
+
+**Solution:** Checked the Function endpoint, authorization settings, CORS configuration, and API response.
+
+### Problem 3: Azure SignalR and Dashboard Update Issues
+The dashboard did not consistently receive live updates.
+
+**Solution:** Checked SignalR configuration, Function integration, and the dashboard connection.
+
+### Problem 4: Blob Storage Archiving
+The storage containers did not initially show archived telemetry files.
+
+**Status:** The archive route requires further verification.
+
+## 10. Demo Video
+
+**Demo Video Link:** [Insert your unlisted YouTube or Google Drive link]
+
+The demo video should show the complete data pipeline from Wokwi to Azure IoT Hub, data processing, Cosmos DB, the live dashboard, and an alert email.
+
+## 11. Evidence Screenshots
+
+All project evidence screenshots are stored in:
+
+`docs/evidence/`
+
+1. Wokwi Serial Monitor
+2. IoT Hub Metrics
+3. Blob Storage Archive
+4. Cosmos DB Document
+5. Function Log Stream
+6. Live Dashboard
+7. Logic App Alert Email
+8. Azure Monitor Silent Device Alert
+9. Project Extension
+10. Cost Management Remaining Credit
+
+**Note:** All keys, connection strings, and tokens must be hidden before submission.
+
+## 12. Conclusion
+
+This project demonstrates an end-to-end IoT monitoring solution using ESP32-S3, DHT22, Microsoft Azure services, and a live dashboard. It collects environmental data, calculates absolute humidity, identifies filament conditions, stores telemetry, and supports alert notifications.
+
+The solution provides a cloud-based approach to monitoring 3D-printer filament storage conditions.
